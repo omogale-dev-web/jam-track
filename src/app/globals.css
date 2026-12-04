@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --color-ink: #0a101f;
+  --color-panel: #111a2d;
+  --color-raised: #18233a;
+  --color-line: #26334f;
+  --color-text: #eef2f9;
+  --color-muted: #9aa8c0;
+  --color-accent: #4f8cff;
+  --color-accent-deep: #2563d9;
+  --color-good: #4ade80;
+  --color-bad: #f87171;
+  --color-warn: #fbbf24;
+  --color-review: #a78bfa;
+}
+
+:root { color-scheme: dark; }
+body { background: var(--color-ink); color: var(--color-text); -webkit-font-smoothing: antialiased; }
+button, a, select, input, label { touch-action: manipulation; }
+button:not(:disabled) { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-panel p-4 sm:p-5; }
+  .btn, .btn-primary, .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:opacity-50; }
+  .btn-primary { @apply bg-accent-deep text-white hover:bg-accent; }
+  .btn-ghost { @apply border border-line text-text hover:bg-raised; }
+  .field { @apply min-h-11 w-full rounded-lg border border-line bg-ink px-3 text-base text-text; }
+  .h1 { @apply text-xl font-bold tracking-tight sm:text-2xl; }
+}
+
+/* Long formulas scroll sideways instead of breaking the layout. */
+.math { overflow-wrap: break-word; min-width: 0; max-width: 100%; }
+.math .math-display { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+.math .math-inline { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; padding: 0.1em 0; }
+.math .katex-display { margin: 0.4em 0; }
+.math .katex { font-size: 1.08em; }
