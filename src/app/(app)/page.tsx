@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CircleCheck, ClipboardList, Sparkles, TrendingUp, Users } from "lucide-react";
+import { InstallCard } from "@/components/InstallCard";
 import { overview } from "@/lib/data";
 import { requireStudent } from "@/lib/session";
 
@@ -39,6 +40,7 @@ export default async function Dashboard() {
           </Link>
         ))}
       </div>
+      <InstallCard />
     </>
   );
 }
