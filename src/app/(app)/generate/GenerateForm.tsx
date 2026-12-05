@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle, Sparkles } from "lucide-react";
-import { DIFFICULTIES, LIMITS, MIXED_TOPIC, QUESTION_TYPES, TOPICS, type QuestionType } from "@/lib/types";
+import { DIFFICULTIES, LIMITS, MIXED_TOPIC, QUESTION_TYPES, SYLLABUS, type QuestionType } from "@/lib/types";
 
 const TYPE_HELP: Record<QuestionType, string> = { MCQ: "one correct", MSQ: "one or more", NAT: "numerical" };
 
@@ -38,7 +38,13 @@ export function GenerateForm() {
       <fieldset disabled={busy} className="space-y-4">
         <label className="block text-sm font-medium">Topic
           <select name="topic" className="field mt-1" defaultValue={MIXED_TOPIC}>
-            {[MIXED_TOPIC, ...TOPICS].map((t) => <option key={t}>{t}</option>)}
+            <option>{MIXED_TOPIC}</option>
+            {Object.entries(SYLLABUS).map(([section, topics], i) => (
+              <optgroup key={section} label={`Section ${i + 1}: ${section}`}>
+                <option value={section}>All of {section}</option>
+                {topics.map((t) => <option key={t}>{t}</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
         <label className="block text-sm font-medium">Subtopic <span className="text-muted">(optional)</span>
@@ -79,7 +85,7 @@ export function GenerateForm() {
         {busy ? "Generating and checking questions…" : "Generate Examination with AI"}
       </button>
       <p className="text-sm text-muted">
-        {busy ? "This can take a few minutes for longer tests. Keep this page open." : "Each answer key is checked by a second AI pass. Up to {LIMITS.maxQuestions} questions per test."}
+        {busy ? "This can take a few minutes for longer tests. Keep this page open." : `Each answer key is checked by a second AI pass. Up to ${LIMITS.maxQuestions} questions per test.`}
       </p>
     </form>
   );

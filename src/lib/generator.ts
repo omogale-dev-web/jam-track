@@ -1,6 +1,6 @@
 import { DEFAULT_MODEL, GenerationError, groqJson } from "./groq";
 import { agreesWithKey, isNearDuplicate, validateQuestion, type DraftQuestion, type Slot } from "./questions";
-import { LIMITS, MIXED_TOPIC, QUESTION_TYPES, DIFFICULTIES, TOPICS, type Difficulty, type QuestionType } from "./types";
+import { LIMITS, QUESTION_TYPES, DIFFICULTIES, topicsFor, SCOPE, type Difficulty, type QuestionType } from "./types";
 
 export interface ExamConfig {
   topic: string;
@@ -14,7 +14,7 @@ export interface ExamConfig {
 export function parseConfig(input: unknown): ExamConfig | string {
   const b = (input ?? {}) as Record<string, unknown>;
   const topic = String(b.topic ?? "");
-  if (topic !== MIXED_TOPIC && !(TOPICS as readonly string[]).includes(topic)) return "Choose a topic.";
+  if (topicsFor(topic).length === 0) return "Choose a topic.";
   const difficulty = b.difficulty as Difficulty;
   if (!DIFFICULTIES.includes(difficulty)) return "Choose a difficulty.";
   const types = QUESTION_TYPES.filter((t) => Array.isArray(b.types) && b.types.includes(t));
@@ -36,8 +36,8 @@ export function planSlots(c: ExamConfig, random = Math.random): Slot[] {
   const types = Array.from({ length: c.count }, (_, i) => c.types[i % c.types.length]).sort(
     (a, b) => QUESTION_TYPES.indexOf(a) - QUESTION_TYPES.indexOf(b),
   );
-  const pool = [...TOPICS].sort(() => random() - 0.5);
-  return types.map((type, i) => ({ type, topic: c.topic === MIXED_TOPIC ? pool[i % pool.length] : c.topic }));
+  const pool = [...topicsFor(c.topic)].sort(() => random() - 0.5);
+  return types.map((type, i) => ({ type, topic: pool[i % pool.length] }));
 }
 
 const GENERATE_SYSTEM = `You set questions for the IIT JAM Mathematics (MA) examination. Reply with one JSON object only:
@@ -83,6 +83,8 @@ export async function generateQuestions(config: ExamConfig, previous: string[]):
       config.subtopic ? `Focus on the subtopic: ${config.subtopic}.` : "",
       `Write exactly ${open.length} question(s):`,
       ...open.map((slot, n) => `slot ${n + 1}: type ${slots[slot].type}, topic ${slots[slot].topic}`),
+      "Stay strictly inside this official syllabus:",
+      ...[...new Set(open.map((slot) => slots[slot].topic))].map((t) => `${t}: ${SCOPE[t]}.`),
       seen.length ? `Do not repeat these earlier questions:\n${seen.slice(-6).map((s) => `- ${s.slice(0, 100)}`).join("\n")}` : "",
     ].filter(Boolean).join("\n");
 

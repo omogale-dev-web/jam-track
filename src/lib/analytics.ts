@@ -1,3 +1,5 @@
+import { RENAMED_TOPICS } from "./types";
+
 export type Level = "Strong" | "Developing" | "Weak" | "Not enough data";
 
 export interface TopicRow {
@@ -15,11 +17,12 @@ export const MIN_QUESTIONS = 3;
 export function analyseTopics(items: { topic: string; is_correct: boolean | null }[]): TopicRow[] {
   const totals = new Map<string, { questions: number; attempted: number; correct: number }>();
   for (const item of items) {
-    const t = totals.get(item.topic) ?? { questions: 0, attempted: 0, correct: 0 };
+    const topic = RENAMED_TOPICS[item.topic] ?? item.topic;
+    const t = totals.get(topic) ?? { questions: 0, attempted: 0, correct: 0 };
     t.questions++;
     if (item.is_correct !== null) t.attempted++;
     if (item.is_correct) t.correct++;
-    totals.set(item.topic, t);
+    totals.set(topic, t);
   }
   return [...totals]
     .map(([topic, t]) => {

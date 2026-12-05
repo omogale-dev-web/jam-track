@@ -8,6 +8,7 @@ import { parseConfig, planSlots } from "../../src/lib/generator";
 import { cleanAnswer, grade, type GradableQuestion } from "../../src/lib/grading";
 import { mathProblem } from "../../src/lib/math";
 import { agreesWithKey, isNearDuplicate, markingFor, validateQuestion } from "../../src/lib/questions";
+import { SCOPE, TOPICS } from "../../src/lib/types";
 import { createToken, readToken } from "../../src/lib/token";
 
 test("access codes: unique, hashed, tolerant of case and dashes", () => {
@@ -77,6 +78,18 @@ test("exam settings are validated and followed", () => {
   for (const bad of [{ count: 16 }, { count: 1 }, { minutes: 4 }, { types: [] }, { topic: "History" }, { difficulty: "x" }]) {
     assert.equal(typeof parseConfig({ ...base, ...bad }), "string");
   }
+});
+
+test("syllabus sections and renamed topics", () => {
+  const section = parseConfig({ topic: "Real Analysis", difficulty: "Easy", types: ["MCQ"], count: 4, minutes: 10 });
+  assert.ok(typeof section === "object");
+  assert.deepEqual([...new Set(planSlots(section).map((s) => s.topic))].sort(), ["Functions of One Real Variable", "Sequences and Series of Real Numbers"]);
+  assert.equal(typeof parseConfig({ ...section, topic: "toString" }), "string");
+  assert.deepEqual(analyseTopics([{ topic: "Group Theory", is_correct: true }, { topic: "Groups", is_correct: false }]).map((r) => [r.topic, r.questions]), [["Groups", 2]]);
+});
+
+test("every syllabus heading has a scope for the AI", () => {
+  assert.deepEqual(Object.keys(SCOPE), [...TOPICS]);
 });
 
 test("marking scheme and grading", () => {

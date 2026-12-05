@@ -3,7 +3,7 @@ import { body, fail, withStudent } from "@/lib/api";
 import { db, unwrap } from "@/lib/db";
 import { generateQuestions, parseConfig } from "@/lib/generator";
 import { GenerationError } from "@/lib/groq";
-import { MIXED_TOPIC } from "@/lib/types";
+import { MIXED_TOPIC, topicsFor } from "@/lib/types";
 
 export const maxDuration = 300;
 
@@ -17,7 +17,7 @@ export function POST(req: Request) {
     busy.add(student.id);
     try {
       let query = db().from("exam_questions").select("statement").limit(150);
-      if (config.topic !== MIXED_TOPIC) query = query.eq("topic", config.topic);
+      if (config.topic !== MIXED_TOPIC) query = query.in("topic", [...topicsFor(config.topic)]);
       const previous = unwrap<{ statement: string }[]>(await query).map((r) => r.statement);
 
       const questions = await generateQuestions(config, previous);
