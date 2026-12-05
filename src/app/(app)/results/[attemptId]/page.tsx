@@ -21,9 +21,15 @@ export default async function Result({ params }: { params: Promise<{ attemptId: 
   // Answer keys are loaded only after this check.
   if (!attempt.submitted_at) redirect(`/exam/${attempt.exam_id}`);
 
-  const exam = unwrap<Exam>(await db().from("exams").select("*").eq("id", attempt.exam_id).single());
-  const questions = unwrap<FullQuestion[]>(await db().from("exam_questions").select("*").eq("exam_id", exam.id).order("position"));
-  const responses = unwrap<ResponseRow[]>(await db().from("exam_responses").select("*").eq("attempt_id", attempt.id));
+  // Independent reads run at the same time.
+  const [examResult, questionResult, responseResult] = await Promise.all([
+    db().from("exams").select("*").eq("id", attempt.exam_id).single(),
+    db().from("exam_questions").select("*").eq("exam_id", attempt.exam_id).order("position"),
+    db().from("exam_responses").select("*").eq("attempt_id", attempt.id),
+  ]);
+  const exam = unwrap<Exam>(examResult);
+  const questions = unwrap<FullQuestion[]>(questionResult);
+  const responses = unwrap<ResponseRow[]>(responseResult);
   const byQuestion = new Map(responses.map((r) => [r.question_id, r]));
 
   return (

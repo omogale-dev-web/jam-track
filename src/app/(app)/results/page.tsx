@@ -15,12 +15,12 @@ export default async function Results() {
     return (<><h1 className="h1">My Results</h1><Empty text="Submit a test to see your results and topic strengths." href="/tests" action="Go to tests" /></>);
   }
   // Only this student's attempts, and only submitted ones.
-  const responses = await selectIn<{ question_id: string; is_correct: boolean | null }>(
-    "exam_responses", "question_id,is_correct", "attempt_id", completed.map((r) => r.attempt!.id),
-  );
-  const questions = await selectIn<{ id: string; topic: string }>(
-    "exam_questions", "id,topic", "exam_id", completed.map((r) => r.exam.id),
-  );
+  const [responses, questions] = await Promise.all([
+    selectIn<{ question_id: string; is_correct: boolean | null }>(
+      "exam_responses", "question_id,is_correct", "attempt_id", completed.map((r) => r.attempt!.id),
+    ),
+    selectIn<{ id: string; topic: string }>("exam_questions", "id,topic", "exam_id", completed.map((r) => r.exam.id)),
+  ]);
   const outcome = new Map(responses.map((r) => [r.question_id, r.is_correct]));
   const topics = analyseTopics(questions.map((q) => ({ topic: q.topic, is_correct: outcome.get(q.id) ?? null })));
   const names = (level: Level) => topics.filter((t) => t.level === level).map((t) => t.topic).join(", ") || "None yet";

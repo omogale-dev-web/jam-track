@@ -14,11 +14,13 @@ export default async function ExamPage({ params }: { params: Promise<{ examId: s
   const { examId } = await params;
   if (!isUuid(examId)) notFound();
   await settleAttempts();
-  const exam = unwrap<Exam | null>(await db().from("exams").select("*").eq("id", examId).maybeSingle());
+  const [examResult, attemptResult] = await Promise.all([
+    db().from("exams").select("*").eq("id", examId).maybeSingle(),
+    db().from("exam_attempts").select("*").eq("exam_id", examId).eq("student_id", student.id).maybeSingle(),
+  ]);
+  const exam = unwrap<Exam | null>(examResult);
   if (!exam) notFound();
-  const attempt = unwrap<Attempt | null>(
-    await db().from("exam_attempts").select("*").eq("exam_id", examId).eq("student_id", student.id).maybeSingle(),
-  );
+  const attempt = unwrap<Attempt | null>(attemptResult);
   if (attempt?.submitted_at) redirect(`/results/${attempt.id}`);
 
   if (!attempt) {
@@ -42,12 +44,12 @@ export default async function ExamPage({ params }: { params: Promise<{ examId: s
   }
 
   // Only public columns are read: no keys, explanations or topics reach the browser.
-  const questions = unwrap<PublicQuestion[]>(
-    await db().from("exam_questions").select(PUBLIC_QUESTION_COLUMNS).eq("exam_id", examId).order("position"),
-  );
-  const saved = unwrap<Pick<ResponseRow, "question_id" | "answer" | "marked">[]>(
-    await db().from("exam_responses").select("question_id,answer,marked").eq("attempt_id", attempt.id),
-  );
+  const [questionResult, savedResult] = await Promise.all([
+    db().from("exam_questions").select(PUBLIC_QUESTION_COLUMNS).eq("exam_id", examId).order("position"),
+    db().from("exam_responses").select("question_id,answer,marked").eq("attempt_id", attempt.id),
+  ]);
+  const questions = unwrap<PublicQuestion[]>(questionResult);
+  const saved = unwrap<Pick<ResponseRow, "question_id" | "answer" | "marked">[]>(savedResult);
   return (
     <ExamRunner
       key={attempt.id}
