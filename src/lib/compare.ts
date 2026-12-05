@@ -1,5 +1,5 @@
-export interface Standing {
-  name: string;
+export interface Standing<N extends string = string> {
+  name: N;
   score: number;
   accuracy: number;
   correct: number;
@@ -8,7 +8,7 @@ export interface Standing {
 }
 
 /** Ranks by score; equal scores share a rank. */
-export function rank(rows: Standing[]) {
+export function rank<N extends string>(rows: Standing<N>[]) {
   const sorted = [...rows].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
   const best = sorted[0]?.score ?? 0;
   return sorted.map((row) => {

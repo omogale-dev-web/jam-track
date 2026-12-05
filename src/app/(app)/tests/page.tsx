@@ -11,9 +11,9 @@ function TestList({ rows, done }: { rows: Rows; done: boolean }) {
     return done ? <Empty text="You have not submitted a test yet." /> : <Empty text="No tests are waiting for you." href="/generate" action="Generate one with AI" />;
   }
   return (
-    <ul className="space-y-3">
+    <ul className="stagger grid gap-3">
       {rows.map(({ exam, attempt, creator }) => (
-        <li key={exam.id} className="card flex flex-col gap-3 sm:flex-row sm:items-center">
+        <li key={exam.id} className="card lift flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="min-w-0 grow">
             <div className="font-semibold break-words">{exam.title}</div>
             <div className="mt-1 text-sm text-muted">

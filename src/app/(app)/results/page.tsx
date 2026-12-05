@@ -39,7 +39,7 @@ export default async function Results() {
                 <span className="font-medium">{t.topic}</span>
                 <span className={`shrink-0 text-sm font-semibold ${TONE[t.level]}`}>{t.level}</span>
               </div>
-              <div className="mt-2 h-2 rounded bg-raised"><div className={`h-2 rounded ${BAR[t.level]}`} style={{ width: `${t.accuracy}%` }} /></div>
+              <div className="mt-2 h-2 rounded bg-raised"><div className={`grow-x h-2 rounded ${BAR[t.level]}`} style={{ width: `${t.accuracy}%` }} /></div>
               <div className="mt-1 text-sm text-muted">{t.accuracy}% accuracy · {t.correct} of {t.questions} correct · {t.questions - t.attempted} unanswered</div>
               <div className="text-sm">{t.suggestion}</div>
             </li>
@@ -47,10 +47,10 @@ export default async function Results() {
         </ul>
         <p className="text-xs text-muted">Topic accuracy counts unanswered questions as not correct. Strong is 70% or more, Weak is below 40%, and a rating needs at least {MIN_QUESTIONS} questions.</p>
       </section>
-      <section className="space-y-3">
+      <section className="stagger space-y-3">
         <h2 className="font-semibold">Examination history</h2>
         {completed.map(({ exam, attempt }) => (
-          <Link key={exam.id} href={`/results/${attempt!.id}`} className="card flex items-center justify-between gap-3 hover:bg-raised">
+          <Link key={exam.id} href={`/results/${attempt!.id}`} className="card lift flex items-center justify-between gap-3">
             <span className="min-w-0"><span className="block font-medium break-words">{exam.title}</span><span className="text-sm text-muted">{formatDate(attempt!.submitted_at!)}</span></span>
             <span className="shrink-0 text-right tabular-nums">
               <b>{formatMarks(attempt!.score ?? 0)} / {formatMarks(exam.max_score)}</b>

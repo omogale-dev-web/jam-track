@@ -37,3 +37,55 @@ button:not(:disabled) { cursor: pointer; }
 .math .math-inline { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; padding: 0.1em 0; }
 .math .katex-display { margin: 0.4em 0; }
 .math .katex { font-size: 1.08em; }
+
+/* ---------- Motion. Short, and switched off for people who ask for less of it. ---------- */
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } }
+@keyframes sheet { from { transform: translateY(100%); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes ring { from { stroke-dashoffset: var(--ring-length); } }
+@keyframes nudge { 50% { transform: translateY(-3px); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@layer components {
+  /* "backwards" leaves no transform behind once an animation has finished. */
+  .rise { animation: rise 0.4s ease-out backwards; }
+  .fade { animation: fade 0.25s ease-out backwards; }
+  .pop { animation: pop 0.2s ease-out backwards; }
+  .sheet { animation: sheet 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .grow-x { transform-origin: left; animation: grow-x 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s backwards; }
+  .ring-fill { animation: ring 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards; }
+  .nudge { animation: nudge 0.35s ease-out; }
+
+  /* Children appear one after another. */
+  .stagger > * { animation: rise 0.4s ease-out backwards; }
+  .stagger > *:nth-child(2) { animation-delay: 60ms; }
+  .stagger > *:nth-child(3) { animation-delay: 120ms; }
+  .stagger > *:nth-child(4) { animation-delay: 180ms; }
+  .stagger > *:nth-child(5) { animation-delay: 240ms; }
+  .stagger > *:nth-child(n + 6) { animation-delay: 300ms; }
+
+  .lift { transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease; }
+  .lift:hover { transform: translateY(-2px); border-color: var(--color-accent); }
+  .lift:active { transform: scale(0.98); }
+
+  .btn-primary, .btn-ghost, .btn { transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease; }
+  .btn-primary:active:not(:disabled), .btn-ghost:active:not(:disabled), .btn:active:not(:disabled) { transform: scale(0.96); }
+
+  .skeleton {
+    border-radius: 0.75rem;
+    background: linear-gradient(100deg, var(--color-panel) 40%, var(--color-raised) 50%, var(--color-panel) 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

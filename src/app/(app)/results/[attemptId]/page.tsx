@@ -35,7 +35,7 @@ export default async function Result({ params }: { params: Promise<{ attemptId: 
   return (
     <>
       <h1 className="h1 break-words">{exam.title}</h1>
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <section className="stagger grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat label="Total score" value={formatMarks(attempt.score ?? 0)} tone="text-accent" />
         <Stat label="Maximum marks" value={formatMarks(attempt.max_score ?? 0)} />
         <Stat label="Accuracy" value={`${formatMarks(attempt.accuracy ?? 0)}%`} />

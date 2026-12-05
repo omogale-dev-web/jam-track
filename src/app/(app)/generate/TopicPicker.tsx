@@ -48,7 +48,7 @@ export function TopicPicker({ value, onChange, disabled }: { value: string; onCh
       {open && (
         <dialog ref={dialog} aria-label="Choose a topic" onClose={() => setOpen(false)}
           onClick={(e) => e.target === e.currentTarget && close()}
-          className="m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-line bg-panel p-0 text-text backdrop:bg-black/70 sm:m-auto sm:max-w-lg sm:rounded-2xl">
+          className="sheet m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-line bg-panel p-0 text-text backdrop:bg-black/70 sm:m-auto sm:max-w-lg sm:rounded-2xl">
           <div className="flex max-h-[85dvh] flex-col">
             <div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-4">
               <h2 className="font-semibold">Choose a topic</h2>

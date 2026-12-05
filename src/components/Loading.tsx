@@ -1,11 +1,12 @@
-import { LoaderCircle } from "lucide-react";
-
-/** Shown the moment a link is tapped, while the server prepares the page. */
+/** Placeholder shapes shown the moment a link is tapped. */
 export default function Loading() {
   return (
-    <div data-loading role="status" className="flex items-center justify-center gap-2 py-16 text-muted">
-      <LoaderCircle className="size-5 animate-spin" />
-      Loading…
+    <div data-loading role="status" aria-label="Loading" className="mx-auto w-full max-w-4xl space-y-3 py-2">
+      <div className="skeleton h-8 w-1/2" />
+      <div className="skeleton h-24" />
+      <div className="skeleton h-24" />
+      <div className="skeleton h-24" />
+      <span className="sr-only">Loading…</span>
     </div>
   );
 }

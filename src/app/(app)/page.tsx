@@ -23,7 +23,7 @@ export default async function Dashboard() {
           <ArrowRight className="size-5 shrink-0" />
         </Link>
       ))}
-      <Link href="/generate" className="flex items-center gap-3 rounded-xl bg-accent-deep p-5 text-white hover:bg-accent">
+      <Link href="/generate" className="lift flex items-center gap-3 rounded-xl border border-transparent bg-linear-to-br from-accent-deep to-[#4338ca] p-5 text-white">
         <Sparkles className="size-6 shrink-0" />
         <span className="grow">
           <span className="block text-lg font-bold">Generate Exam with AI</span>
@@ -31,9 +31,9 @@ export default async function Dashboard() {
         </span>
         <ArrowRight className="size-5 shrink-0" />
       </Link>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="stagger grid grid-cols-2 gap-3">
         {tiles.map(({ href, title, detail, icon: Icon }) => (
-          <Link key={title} href={href} className="card hover:bg-raised">
+          <Link key={title} href={href} className="card lift">
             <Icon className="size-5 text-accent" />
             <div className="mt-2 font-semibold">{title}</div>
             <div className="text-sm text-muted">{detail}</div>

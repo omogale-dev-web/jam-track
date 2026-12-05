@@ -25,7 +25,7 @@ export default async function ExamPage({ params }: { params: Promise<{ examId: s
 
   if (!attempt) {
     return (
-      <main className="mx-auto max-w-lg space-y-4 px-3 py-8">
+      <main className="stagger mx-auto max-w-lg space-y-4 px-3 py-8">
         <Link href="/tests" className="text-sm text-accent">← Back to tests</Link>
         <div className="card space-y-4">
           <h1 className="h1 break-words">{exam.title}</h1>

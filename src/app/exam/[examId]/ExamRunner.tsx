@@ -238,7 +238,7 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
 
       <div className="mx-auto grid max-w-5xl gap-4 px-3 py-4 lg:grid-cols-[1fr_18rem]">
         <main className="min-w-0 space-y-4">
-          <div className="card space-y-4">
+          <div key={q.id} className="card fade space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-sm">
               <h1 className="font-bold">Question {index + 1} of {questions.length}</h1>
               <span className="text-muted">{q.type} · +{formatMarks(q.marks)}{Number(q.negative_marks) > 0 ? ` / −${formatMarks(q.negative_marks)}` : " / no negative"}</span>
@@ -296,8 +296,8 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
       </footer>
 
       {panel && (
-        <div className="fixed inset-0 z-30 flex items-end bg-black/60 lg:hidden" onClick={() => setPanel(false)}>
-          <div role="dialog" aria-modal="true" aria-label="Question palette" className="max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl border-t border-line bg-panel p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fade fixed inset-0 z-30 flex items-end bg-black/60 lg:hidden" onClick={() => setPanel(false)}>
+          <div role="dialog" aria-modal="true" aria-label="Question palette" className="sheet max-h-[85dvh] w-full overflow-y-auto rounded-t-2xl border-t border-line bg-panel p-4" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Questions</h2><button className="btn-ghost" onClick={() => setPanel(false)}>Close</button></div>
             {palette}
           </div>
@@ -305,7 +305,7 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
       )}
       {confirming && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-black/60 p-4">
-          <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="card w-full max-w-sm space-y-4">
+          <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" className="card pop w-full max-w-sm space-y-4">
             <h2 id="confirm-title" className="text-lg font-bold">Submit examination?</h2>
             {counts}
             <p className="text-sm text-muted">You cannot change answers after submitting.</p>

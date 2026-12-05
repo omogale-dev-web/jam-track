@@ -38,7 +38,7 @@ export function Nav({ name }: { name: string }) {
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined}
                 className={`flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 text-xs font-medium sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm ${active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"}`}>
-                <Icon className="size-4" />
+                <Icon className={`size-4 ${active ? "nudge" : ""}`} />
                 {label}
               </Link>
             );
