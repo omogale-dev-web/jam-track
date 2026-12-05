@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ClipboardList, LayoutDashboard, LogOut, Sparkles, TrendingUp, Users } from "lucide-react";
+import { ClipboardList, Infinity as Logo, LayoutDashboard, LogOut, Sparkles, TrendingUp, Users } from "lucide-react";
 
 const ITEMS = [
   { href: "/", label: "Home", icon: LayoutDashboard },
@@ -21,24 +21,27 @@ export function Nav({ name }: { name: string }) {
     router.refresh();
   }
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-ink/95 backdrop-blur">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-4 px-3 sm:px-5">
-        <Link href="/" className="py-3 text-base font-extrabold tracking-wide">
-          JAM <span className="text-accent">TRACK</span>
+    // A black bar on phones, a black side panel on wide screens.
+    <header className="dark-surface sticky top-0 z-20 lg:fixed lg:inset-y-0 lg:left-0 lg:w-56">
+      <div className="flex flex-wrap items-center gap-x-4 px-3 lg:h-full lg:flex-col lg:flex-nowrap lg:items-stretch lg:overflow-y-auto lg:py-6">
+        <Link href="/" className="flex items-center gap-2 py-3 text-base font-extrabold tracking-wide lg:mb-6 lg:flex-col lg:text-xl">
+          <Logo aria-hidden="true" className="size-6 text-accent lg:size-14" />
+          JAM TRACK
         </Link>
-        <div className="ml-auto flex items-center gap-2 text-sm text-muted sm:order-3">
-          <span>{name}</span>
+        <div className="ml-auto flex items-center gap-2 text-sm text-muted lg:order-3 lg:mt-auto lg:ml-0">
+          <span aria-hidden="true" className="grid size-8 place-items-center rounded-full bg-lime font-bold text-night">{name[0]}</span>
+          <span className="lg:grow">{name}</span>
           <button onClick={signOut} aria-label="Sign out" className="grid size-11 place-items-center rounded-lg hover:bg-raised">
             <LogOut className="size-4" />
           </button>
         </div>
-        <nav className="grid w-full grid-cols-5 sm:flex sm:w-auto sm:gap-1">
+        <nav className="grid w-full grid-cols-5 gap-1 pb-2 lg:flex lg:flex-col lg:pb-0">
           {ITEMS.map(({ href, label, icon: Icon }) => {
             const active = href === "/" ? path === "/" : path.startsWith(href);
             return (
               <Link key={href} href={href} aria-current={active ? "page" : undefined}
-                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 border-b-2 text-xs font-medium sm:flex-row sm:gap-1.5 sm:px-3 sm:text-sm ${active ? "border-accent text-text" : "border-transparent text-muted hover:text-text"}`}>
-                <Icon className={`size-4 ${active ? "nudge" : ""}`} />
+                className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl border text-xs font-medium transition-colors lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:text-sm ${active ? "border-line bg-raised text-text" : "border-transparent text-muted hover:text-text"}`}>
+                <Icon className={`size-4 lg:size-5 ${active ? "nudge text-accent" : ""}`} />
                 {label}
               </Link>
             );

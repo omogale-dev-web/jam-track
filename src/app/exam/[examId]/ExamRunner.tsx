@@ -220,7 +220,7 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
 
   return (
     <div className="min-h-dvh pb-24">
-      <header className="sticky top-0 z-20 border-b border-line bg-panel">
+      <header className="dark-surface sticky top-0 z-20">
         <div className="mx-auto flex max-w-5xl items-center gap-3 px-3 py-2">
           <Link href="/" aria-label="Leave (the timer keeps running)" className="grid size-11 shrink-0 place-items-center rounded-lg hover:bg-raised"><X className="size-5" /></Link>
           <div className="min-w-0 grow">
@@ -317,8 +317,8 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
         </div>
       )}
       {submitting && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4 text-center" role="status">
-          <p>{left === 0 ? "Time is up. Submitting your answers…" : "Submitting…"}{error && <span className="mt-2 block text-warn">{error}</span>}</p>
+        <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4 text-center text-white" role="status">
+          <p>{left === 0 ? "Time is up. Submitting your answers…" : "Submitting…"}{error && <span className="mt-2 block text-lime">{error}</span>}</p>
         </div>
       )}
     </div>

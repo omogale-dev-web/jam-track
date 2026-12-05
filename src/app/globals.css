@@ -1,34 +1,59 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+/* Silver page, black panels, lime highlights. */
 @theme {
-  --color-ink: #0a101f;
-  --color-panel: #111a2d;
-  --color-raised: #18233a;
-  --color-line: #26334f;
-  --color-text: #eef2f9;
-  --color-muted: #9aa8c0;
-  --color-accent: #4f8cff;
-  --color-accent-deep: #2563d9;
-  --color-good: #4ade80;
-  --color-bad: #f87171;
-  --color-warn: #fbbf24;
-  --color-review: #a78bfa;
+  --color-ink: #e8e9eb;
+  --color-panel: #ffffff;
+  --color-raised: #eceef0;
+  --color-line: #d3d6da;
+  --color-text: #17181a;
+  --color-muted: #54595f;
+  --color-accent: #4a7a0a; /* lime dark enough to read as text on silver */
+  --color-lime: #a3e635;
+  --color-night: #111213;
+  --color-good: #15803d;
+  --color-bad: #c81e1e;
+  --color-warn: #a14f06;
+  --color-review: #6d28d9;
 }
 
-:root { color-scheme: dark; }
+/* Inside a black surface the same class names pick up light text and bright lime. */
+.dark-surface {
+  --color-ink: #0c0d0e;
+  --color-panel: #17191b;
+  --color-raised: #26292c;
+  --color-line: #33373b;
+  --color-text: #f5f6f7;
+  --color-muted: #a6adb4;
+  --color-accent: #a3e635;
+  color: var(--color-text);
+  background-color: var(--color-night);
+}
+
+:root { color-scheme: light; }
 body { background: var(--color-ink); color: var(--color-text); -webkit-font-smoothing: antialiased; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201600%20900%27%20preserveAspectRatio%3D%27xMaxYMax%20slice%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27l%27%20x1%3D%270%27%20y1%3D%271%27%20x2%3D%271%27%20y2%3D%270%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23a3e635%27%20stop-opacity%3D%270%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23a3e635%27%20stop-opacity%3D%27.75%27/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D%27d%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2317191b%27%20stop-opacity%3D%270%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2317191b%27%20stop-opacity%3D%27.2%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath%20d%3D%27M0%20760C360%20560%20620%20900%20960%20660S1400%20300%201600%20330V900H0Z%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.55%27/%3E%3Cpath%20d%3D%27M500%20900C820%20660%201060%20760%201280%20600S1500%20470%201600%20480V900Z%27%20fill%3D%27url%28%23d%29%27/%3E%3Cpath%20d%3D%27M420%20900C780%20620%201040%20770%201290%20570S1500%20420%201600%20420%27%20fill%3D%27none%27%20stroke%3D%27url%28%23l%29%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M880%200C1000%20200%201260%2090%201600%20260V0Z%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.5%27/%3E%3Cpath%20d%3D%27M1060%200C1180%20170%201380%2090%201600%20190%27%20fill%3D%27none%27%20stroke%3D%27url%28%23l%29%27%20stroke-width%3D%274%27/%3E%3C/svg%3E") right bottom / cover no-repeat, linear-gradient(150deg, #f6f7f8, #e8e9eb 45%, #d9dbde);
+}
 button, a, select, input, label { touch-action: manipulation; }
 button:not(:disabled) { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
 @layer components {
-  .card { @apply rounded-xl border border-line bg-panel p-4 sm:p-5; }
-  .btn, .btn-primary, .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:opacity-50; }
-  .btn-primary { @apply bg-accent-deep text-white hover:bg-accent; }
-  .btn-ghost { @apply border border-line text-text hover:bg-raised; }
-  .field { @apply min-h-11 w-full rounded-lg border border-line bg-ink px-3 text-base text-text; }
-  .h1 { @apply text-xl font-bold tracking-tight sm:text-2xl; }
+  /* Frosted look without blur filters, which make scrolling slow on phones. */
+  .card { @apply rounded-2xl border border-white bg-panel/75 p-4 sm:p-5; box-shadow: 0 8px 24px rgb(23 25 27 / 0.08), 0 0 0 1px rgb(23 25 27 / 0.05); }
+  .dark-surface.card { @apply border-line bg-night; }
+  .btn, .btn-primary, .btn-ghost { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-50; }
+  .btn-primary { @apply bg-lime text-night hover:brightness-95; box-shadow: 0 4px 14px rgb(132 204 22 / 0.35); }
+  .btn-ghost { @apply border border-line bg-panel/70 text-text hover:bg-raised; }
+  .field { @apply min-h-11 w-full rounded-xl border border-line bg-panel px-3 text-base text-text; }
+  .h1 { @apply text-2xl font-extrabold tracking-tight sm:text-3xl; }
 }
 
 /* Long formulas scroll sideways instead of breaking the layout. */
@@ -67,7 +92,7 @@ button:not(:disabled) { cursor: pointer; }
   .stagger > *:nth-child(n + 6) { animation-delay: 300ms; }
 
   .lift { transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease; }
-  .lift:hover { transform: translateY(-2px); border-color: var(--color-accent); }
+  .lift:hover { transform: translateY(-2px); border-color: var(--color-lime); }
   .lift:active { transform: scale(0.98); }
 
   .btn-primary, .btn-ghost, .btn { transition: transform 0.12s ease, background-color 0.18s ease, border-color 0.18s ease; }

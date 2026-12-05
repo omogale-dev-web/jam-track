@@ -11,7 +11,7 @@ interface Props {
 /** Both lists arrive with the page, so switching tabs needs no server request. */
 export function TestTabs({ availableCount, completedCount, available, completed }: Props) {
   const done = useSearchParams().get("tab") === "completed";
-  const tab = (active: boolean) => `btn ${active ? "bg-raised text-text" : "text-muted"}`;
+  const tab = (active: boolean) => `btn ${active ? "dark-surface" : "border border-line bg-panel/70 text-muted"}`;
   // Next.js keeps useSearchParams in step with the native history API.
   const show = (url: string) => window.history.replaceState(null, "", url);
   return (

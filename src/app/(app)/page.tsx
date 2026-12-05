@@ -16,25 +16,27 @@ export default async function Dashboard() {
   ];
   return (
     <>
-      <h1 className="h1">Welcome, {student.name}</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl">
+        Welcome, <span className="block text-5xl text-[#5f9e0e] sm:text-7xl">{student.name}</span>
+      </h1>
       {running.map(({ exam }) => (
         <Link key={exam.id} href={`/exam/${exam.id}`} className="card flex items-center justify-between gap-3 border-warn/60">
           <span><span className="block text-sm font-semibold text-warn">Examination in progress: the timer is running</span>{exam.title}</span>
           <ArrowRight className="size-5 shrink-0" />
         </Link>
       ))}
-      <Link href="/generate" className="lift flex items-center gap-3 rounded-xl border border-transparent bg-linear-to-br from-accent-deep to-[#4338ca] p-5 text-white">
-        <Sparkles className="size-6 shrink-0" />
+      <Link href="/generate" className="dark-surface card lift flex items-center gap-3">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-lime text-night"><Sparkles className="size-6" /></span>
         <span className="grow">
           <span className="block text-lg font-bold">Generate Exam with AI</span>
-          <span className="text-sm text-white/85">Pick a topic, difficulty and duration</span>
+          <span className="text-sm text-muted">Pick a topic, difficulty and duration</span>
         </span>
-        <ArrowRight className="size-5 shrink-0" />
+        <ArrowRight className="size-5 shrink-0 text-accent" />
       </Link>
       <div className="stagger grid grid-cols-2 gap-3">
         {tiles.map(({ href, title, detail, icon: Icon }) => (
           <Link key={title} href={href} className="card lift">
-            <Icon className="size-5 text-accent" />
+            <Icon className="size-8 text-[#5f9e0e]" />
             <div className="mt-2 font-semibold">{title}</div>
             <div className="text-sm text-muted">{detail}</div>
           </Link>

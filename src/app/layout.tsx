@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   robots: { index: false },
   appleWebApp: { capable: true, title: "JAM TRACK", statusBarStyle: "black" },
 };
-export const viewport: Viewport = { themeColor: "#0a101f", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#111213", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
