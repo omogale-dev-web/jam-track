@@ -2,12 +2,14 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle, Sparkles } from "lucide-react";
-import { DIFFICULTIES, LIMITS, MIXED_TOPIC, QUESTION_TYPES, SYLLABUS, type QuestionType } from "@/lib/types";
+import { DIFFICULTIES, LIMITS, MIXED_TOPIC, QUESTION_TYPES, type QuestionType } from "@/lib/types";
+import { TopicPicker } from "./TopicPicker";
 
 const TYPE_HELP: Record<QuestionType, string> = { MCQ: "one correct", MSQ: "one or more", NAT: "numerical" };
 
 export function GenerateForm() {
   const router = useRouter();
+  const [topic, setTopic] = useState<string>(MIXED_TOPIC);
   const [types, setTypes] = useState<QuestionType[]>(["MCQ", "MSQ", "NAT"]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,17 +38,8 @@ export function GenerateForm() {
   return (
     <form onSubmit={submit} className="card space-y-4">
       <fieldset disabled={busy} className="space-y-4">
-        <label className="block text-sm font-medium">Topic
-          <select name="topic" className="field mt-1" defaultValue={MIXED_TOPIC}>
-            <option>{MIXED_TOPIC}</option>
-            {Object.entries(SYLLABUS).map(([section, topics], i) => (
-              <optgroup key={section} label={`Section ${i + 1}: ${section}`}>
-                <option value={section}>All of {section}</option>
-                {topics.map((t) => <option key={t}>{t}</option>)}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <input type="hidden" name="topic" value={topic} />
+        <TopicPicker value={topic} onChange={setTopic} disabled={busy} />
         <label className="block text-sm font-medium">Subtopic <span className="text-muted">(optional)</span>
           <input name="subtopic" maxLength={LIMITS.maxSubtopic} className="field mt-1" placeholder="e.g. Eigenvalues" />
         </label>
