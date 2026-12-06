@@ -54,12 +54,22 @@ function TestList({ rows, done }: { rows: Rows; done: boolean }) {
   );
 }
 
-export default async function Tests() {
+export default async function Tests({ searchParams }: { searchParams: Promise<{ created?: string }> }) {
   const student = await requireStudent();
+  const { created } = await searchParams;
   const data = await overview(student.id);
   return (
     <>
       <h1 className="h1">Tests</h1>
+      {created && data.rows.some((r) => r.exam.id === created) && (
+        <div role="status" className="card pop flex flex-wrap items-center gap-3 border-lime">
+          <div className="min-w-0 grow">
+            <div className="font-semibold">Test created</div>
+            <div className="text-sm text-muted">It is waiting in Available. The timer starts only when you press Start examination.</div>
+          </div>
+          <Link className="btn-primary" href={`/exam/${created}`}>Open now</Link>
+        </div>
+      )}
       <TestTabs
         availableCount={data.available.length}
         completedCount={data.completed.length}

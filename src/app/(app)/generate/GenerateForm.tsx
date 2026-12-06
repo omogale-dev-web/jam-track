@@ -28,7 +28,8 @@ export function GenerateForm() {
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) return router.replace("/login");
       if (!res.ok) throw new Error(data.error || "Generation did not finish. Check the Tests page before trying again.");
-      router.push(`/exam/${data.examId}`);
+      // The test waits in Available. Nobody is forced into it.
+      router.push(`/tests?created=${data.examId}`);
     } catch (err) {
       setError(err instanceof TypeError ? "Connection lost. Check the Tests page before trying again." : (err as Error).message);
       setBusy(false);
