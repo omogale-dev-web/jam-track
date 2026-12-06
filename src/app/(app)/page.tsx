@@ -6,11 +6,11 @@ import { requireStudent } from "@/lib/session";
 
 export default async function Dashboard() {
   const student = await requireStudent();
-  const { available, completed } = await overview(student.id);
-  const running = available.filter((r) => r.attempt);
+  const { todo, submittedCount } = await overview(student.id);
+  const running = todo.filter((r) => r.attempt);
   const tiles = [
-    { href: "/tests", title: "Available Tests", detail: `${available.length} ready to take`, icon: ClipboardList },
-    { href: "/tests?tab=completed", title: "Completed Tests", detail: `${completed.length} submitted`, icon: CircleCheck },
+    { href: "/tests", title: "Available Tests", detail: `${todo.length} ready to take`, icon: ClipboardList },
+    { href: "/tests?tab=completed", title: "Completed Tests", detail: `${submittedCount} submitted`, icon: CircleCheck },
     { href: "/results", title: "My Results", detail: "Scores, strengths and weaknesses", icon: TrendingUp },
     { href: "/compare", title: "Performance Comparison", detail: "Compare submitted results", icon: Users },
   ];

@@ -134,3 +134,6 @@ export interface ResponseRow {
 }
 
 export const PUBLIC_QUESTION_COLUMNS = "id,position,type,statement,options,marks,negative_marks";
+
+/** A test stays in Available this long after it is created, even for students who have submitted it. */
+export const OPEN_HOURS = 4;

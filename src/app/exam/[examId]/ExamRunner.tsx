@@ -19,6 +19,9 @@ interface Props {
   remainingMs: number;
 }
 
+/** Warnings allowed before the exam is submitted on the next time the student leaves. */
+const LEAVE_LIMIT = 3;
+
 const BLANK: Entry = { answer: null, marked: false };
 
 export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: Props) {
@@ -36,6 +39,9 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [warning, setWarning] = useState(0); // number of the warning on screen; 0 = none
+  const [forced, setForced] = useState(false);
+  const away = useRef(false);
 
   const unsent = useRef(new Map<string, Entry>());
   const flushing = useRef<Promise<boolean> | null>(null);
@@ -146,6 +152,29 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
     document.addEventListener("visibilitychange", tick);
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
   }, [remainingMs, submit]);
+
+  // Leaving the page (another app or tab) is counted. Warnings first, then the exam is submitted.
+  useEffect(() => {
+    const key = `jamtrack:leaves:${attemptId}`;
+    const read = () => { try { return Number(localStorage.getItem(key)) || 0; } catch { return 0; } };
+    const tooMany = () => { setForced(true); setWarning(0); void submit(true); };
+    if (read() > LEAVE_LIMIT) tooMany();
+    const onChange = () => {
+      if (finished.current) return;
+      if (document.hidden) {
+        if (away.current) return;
+        away.current = true;
+        try { localStorage.setItem(key, String(read() + 1)); } catch {}
+        return;
+      }
+      if (!away.current) return;
+      away.current = false;
+      const n = read();
+      if (n > LEAVE_LIMIT) tooMany(); else setWarning(n);
+    };
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, [attemptId, submit]);
 
   const q = questions[index];
   const entry = entries[q.id] ?? BLANK;
@@ -316,9 +345,22 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
           </div>
         </div>
       )}
+      {warning > 0 && !submitting && (
+        <div role="alertdialog" aria-modal="true" aria-labelledby="focus-title" className="dark-surface fade fixed inset-0 z-50 grid place-items-center p-6 text-center">
+          <div className="pop max-w-sm space-y-4">
+            <div className="text-5xl" aria-hidden="true">🙏</div>
+            <h2 id="focus-title" className="text-2xl font-extrabold">Yaar, focus on the exam please!</h2>
+            <p className="text-muted">
+              You left the exam screen. That is warning {warning} of {LEAVE_LIMIT}.{" "}
+              {warning >= LEAVE_LIMIT ? "Leave once more and your exam will be submitted automatically." : "Please stay on this page. Your timer is still running."}
+            </p>
+            <button className="btn-primary w-full" onClick={() => setWarning(0)}>Okay, back to the exam</button>
+          </div>
+        </div>
+      )}
       {submitting && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4 text-center text-white" role="status">
-          <p>{left === 0 ? "Time is up. Submitting your answers…" : "Submitting…"}{error && <span className="mt-2 block text-lime">{error}</span>}</p>
+          <p>{forced ? "You left the exam too many times, so it is being submitted…" : left === 0 ? "Time is up. Submitting your answers…" : "Submitting…"}{error && <span className="mt-2 block text-lime">{error}</span>}</p>
         </div>
       )}
     </div>

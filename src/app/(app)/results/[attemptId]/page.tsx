@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { MathText } from "@/components/MathText";
+import { RetakeButton } from "@/components/RetakeButton";
 import { formatDuration, formatMarks, Stat } from "@/components/ui";
 import { settleAttempts } from "@/lib/attempts";
 import { isUuid } from "@/lib/api";
@@ -44,7 +45,10 @@ export default async function Result({ params }: { params: Promise<{ attemptId: 
         <Stat label="Incorrect" value={attempt.incorrect_count} tone="text-bad" />
         <Stat label="Unanswered" value={attempt.unanswered_count} />
       </section>
-      <Link href={`/compare/${exam.id}`} className="btn-primary">Compare with others</Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/compare/${exam.id}`} className="btn-primary">Compare with others</Link>
+        <RetakeButton examId={exam.id} className="btn-ghost" />
+      </div>
 
       <h2 className="pt-2 font-semibold">Solutions</h2>
       <p className="text-sm text-muted">Questions and answer keys are AI generated. If a solution looks wrong, check it before relying on it.</p>

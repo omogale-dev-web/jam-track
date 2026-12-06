@@ -10,7 +10,7 @@ const BAR: Record<Level, string> = { Strong: "bg-good", Developing: "bg-warn", W
 
 export default async function Results() {
   const student = await requireStudent();
-  const { completed } = await overview(student.id);
+  const { submitted: completed } = await overview(student.id);
   if (!completed.length) {
     return (<><h1 className="h1">My Results</h1><Empty text="Submit a test to see your results and topic strengths." href="/tests" action="Go to tests" /></>);
   }

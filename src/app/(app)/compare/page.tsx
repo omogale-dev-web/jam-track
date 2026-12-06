@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, Trophy } from "lucide-react";
 import { Empty, formatDate, formatMarks } from "@/components/ui";
-import { settleAttempts } from "@/lib/attempts";
+import { readSettled } from "@/lib/attempts";
 import { allStudents } from "@/lib/data";
 import { db, unwrap } from "@/lib/db";
 import { COLORS } from "@/lib/people";
@@ -12,13 +12,12 @@ type Total = Pick<Attempt, "exam_id" | "student_id" | "score" | "submitted_at">;
 
 export default async function CompareList() {
   const student = await requireStudent();
-  await settleAttempts();
   // Totals only. These reads run together to keep the page quick.
-  const [examResult, attemptResult, students] = await Promise.all([
+  const [examResult, attemptResult, students] = await readSettled(() => Promise.all([
     db().from("exams").select("*"),
     db().from("exam_attempts").select("exam_id,student_id,score,submitted_at").not("graded_at", "is", null),
     allStudents(),
-  ]);
+  ]));
   const attempts = unwrap<Total[]>(attemptResult);
   const names = new Map(students.map((s) => [s.id, s.name]));
   const mine = new Map(attempts.filter((a) => a.student_id === student.id).map((a) => [a.exam_id, a]));

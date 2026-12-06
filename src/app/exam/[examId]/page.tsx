@@ -35,7 +35,7 @@ export default async function ExamPage({ params }: { params: Promise<{ examId: s
             <li>MSQ: one or more correct options. All and only the correct ones must be chosen. No negative marks.</li>
             <li>NAT: type a number. No negative marks.</li>
             <li>The timer starts now and keeps running even if you close the page.</li>
-            <li>You get one attempt. Answers save automatically.</li>
+            <li>Answers save automatically. You can retake the test later from the Tests page: it starts from question 1 and the new score replaces the old one.</li>
           </ul>
           <StartButton examId={exam.id} />
         </div>

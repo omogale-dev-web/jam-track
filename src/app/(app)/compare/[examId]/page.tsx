@@ -5,7 +5,7 @@ import { ScoreRing } from "@/components/ScoreRing";
 import { COLORS } from "@/lib/people";
 import { formatDuration, formatMarks } from "@/components/ui";
 import { isUuid } from "@/lib/api";
-import { settleAttempts } from "@/lib/attempts";
+import { readSettled } from "@/lib/attempts";
 import { rank } from "@/lib/compare";
 import { allStudents } from "@/lib/data";
 import { db, unwrap } from "@/lib/db";
@@ -16,13 +16,12 @@ export default async function Compare({ params }: { params: Promise<{ examId: st
   const student = await requireStudent();
   const { examId } = await params;
   if (!isUuid(examId)) notFound();
-  await settleAttempts();
   // Totals only: no answers or keys are loaded on this page. Reads run together.
-  const [examResult, attemptResult, students] = await Promise.all([
+  const [examResult, attemptResult, students] = await readSettled(() => Promise.all([
     db().from("exams").select("*").eq("id", examId).maybeSingle(),
     db().from("exam_attempts").select("student_id,score,accuracy,correct_count,incorrect_count,time_taken_seconds").eq("exam_id", examId).not("graded_at", "is", null),
     allStudents(),
-  ]);
+  ]));
   const exam = unwrap<Exam | null>(examResult);
   if (!exam) notFound();
   const attempts = unwrap<Attempt[]>(attemptResult);
