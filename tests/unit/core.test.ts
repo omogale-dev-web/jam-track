@@ -75,7 +75,7 @@ test("exam settings are validated and followed", () => {
   assert.ok(typeof config === "object");
   assert.equal(config.subtopic, "Eigenscriptvalues");
   assert.deepEqual(planSlots(config).map((s) => s.type), ["MCQ", "MCQ", "MCQ", "NAT", "NAT"]);
-  for (const bad of [{ count: 16 }, { count: 1 }, { minutes: 4 }, { types: [] }, { topic: "History" }, { difficulty: "x" }]) {
+  for (const bad of [{ count: 21 }, { count: 1 }, { minutes: 4 }, { types: [] }, { topic: "History" }, { difficulty: "x" }]) {
     assert.equal(typeof parseConfig({ ...base, ...bad }), "string");
   }
 });

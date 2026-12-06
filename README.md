@@ -65,7 +65,7 @@ Generation can run for a few minutes. The route asks for up to 300 seconds, so k
 | Unfinished attempts | Submitted at their deadline, the next time anyone opens a page |
 | Accuracy | Correct ÷ attempted |
 | Topic accuracy | Correct ÷ questions seen. Strong ≥ 70%, Weak < 40%, needs 3+ questions |
-| Test size | Up to 12 questions |
+| Test size | Up to 20 questions |
 
 ## About AI-written questions
 

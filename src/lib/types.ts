@@ -57,7 +57,7 @@ export function topicsFor(choice: string): readonly string[] {
 
 export const LIMITS = {
   minQuestions: 1,
-  maxQuestions: 12,
+  maxQuestions: 20,
   minMinutes: 5,
   maxMinutes: 180,
   maxSubtopic: 80,

@@ -18,7 +18,7 @@ create table if not exists exams (
   subtopic text,
   difficulty text not null check (difficulty in ('Easy', 'Medium', 'Hard')),
   duration_minutes integer not null check (duration_minutes between 5 and 180),
-  question_count integer not null check (question_count between 1 and 15),
+  question_count integer not null check (question_count between 1 and 20),
   max_score numeric(7,2) not null,
   created_by uuid not null references students(id),
   created_at timestamptz not null default now()
