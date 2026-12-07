@@ -1,9 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle, Sparkles } from "lucide-react";
 import { DIFFICULTIES, LIMITS, MIXED_TOPIC, QUESTION_TYPES, type QuestionType } from "@/lib/types";
 import { TopicPicker } from "./TopicPicker";
+
+const KEY = "jt-generating";
+const GIVE_UP_MS = 6 * 60_000; // the server stops at 5 minutes
 
 const TYPE_HELP: Record<QuestionType, string> = { MCQ: "one correct", MSQ: "one or more", NAT: "numerical" };
 
@@ -13,12 +17,50 @@ export function GenerateForm() {
   const [types, setTypes] = useState<QuestionType[]>(["MCQ", "MSQ", "NAT"]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [waiting, setWaiting] = useState(false);
+  const started = useRef(0); // also kept here, in case another tab clears the stored copy
+
+  // A phone can pause or reload this page while the server is still working. The test is saved
+  // on the server either way, so ask for it instead of making the student start again.
+  const check = useCallback(async () => {
+    let startedAt = started.current;
+    try { startedAt = Number(localStorage.getItem(KEY)) || startedAt; } catch {}
+    if (!startedAt) return setWaiting(false);
+    const res = await fetch(`/api/exams?since=${encodeURIComponent(new Date(startedAt - 30_000).toISOString())}`).catch(() => null);
+    if (res?.status === 401) return router.replace("/login");
+    const data = await res?.json().catch(() => ({}));
+    if (data?.examId) {
+      try { localStorage.removeItem(KEY); } catch {}
+      router.push(`/tests?created=${data.examId}`);
+    } else if (Date.now() - startedAt > GIVE_UP_MS) {
+      try { localStorage.removeItem(KEY); } catch {}
+      setWaiting(false);
+      setBusy(false);
+      return setError("That test did not finish. Please try again, maybe with fewer questions.");
+    }
+  }, [router]);
+
+  useEffect(() => {
+    let on = false;
+    try { on = Boolean(localStorage.getItem(KEY)); } catch {}
+    if (on) { setWaiting(true); void check(); } // eslint-disable-line react-hooks/set-state-in-effect
+  }, [check]);
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setInterval(() => void check(), 5000);
+    const onShow = () => !document.hidden && void check();
+    document.addEventListener("visibilitychange", onShow);
+    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", onShow); };
+  }, [waiting, check]);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
+    started.current = Date.now();
+    try { localStorage.setItem(KEY, String(started.current)); } catch {}
     try {
       const res = await fetch("/api/exams", {
         method: "POST",
@@ -27,13 +69,30 @@ export function GenerateForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) return router.replace("/login");
+      // Already running on the server: wait for it rather than starting another.
+      if (res.status === 409) return setWaiting(true);
       if (!res.ok) throw new Error(data.error || "Generation did not finish. Check the Tests page before trying again.");
+      try { localStorage.removeItem(KEY); } catch {}
       // The test waits in Available. Nobody is forced into it.
       router.push(`/tests?created=${data.examId}`);
     } catch (err) {
-      setError(err instanceof TypeError ? "Connection lost. Check the Tests page before trying again." : (err as Error).message);
+      // A dropped connection does not stop the server: keep waiting for the test to appear.
+      if (err instanceof TypeError) return setWaiting(true);
+      try { localStorage.removeItem(KEY); } catch {}
+      setError((err as Error).message);
       setBusy(false);
     }
+  }
+
+  if (waiting) {
+    return (
+      <div role="status" className="card space-y-3 text-center">
+        <LoaderCircle className="mx-auto size-8 animate-spin text-accent" />
+        <h2 className="text-lg font-bold">Your test is still being made</h2>
+        <p className="text-sm text-muted">You can switch apps or leave this page. When it is ready, it appears in Tests under Available, and this page opens it for you if you are still here.</p>
+        <Link href="/tests" className="btn-ghost">Go to Tests</Link>
+      </div>
+    );
   }
 
   return (

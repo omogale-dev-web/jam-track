@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EditTimeButton } from "@/components/EditTimeButton";
 import { RetakeButton } from "@/components/RetakeButton";
 import { Empty, formatDate, formatMarks } from "@/components/ui";
 import { overview } from "@/lib/data";
@@ -9,7 +10,7 @@ type Rows = Awaited<ReturnType<typeof overview>>["rows"];
 
 const STUDENTS = ["Om", "Nandini", "Palak"] as const;
 
-function TestList({ rows, done }: { rows: Rows; done: boolean }) {
+function TestList({ rows, done, canEdit }: { rows: Rows; done: boolean; canEdit: boolean }) {
   if (rows.length === 0) {
     return done ? <Empty text="Nothing here yet. Submitted tests move here a few hours after they are created." /> : <Empty text="No tests are waiting for you." href="/generate" action="Generate one with AI" />;
   }
@@ -38,15 +39,18 @@ function TestList({ rows, done }: { rows: Rows; done: boolean }) {
                 </div>
               )}
             </div>
-            {finished ? (
-              <div className="flex gap-2">
-                <Link className="btn-ghost grow" href={`/results/${attempt!.id}`}>Result</Link>
-                <Link className="btn-ghost grow" href={`/compare/${exam.id}`}>Compare</Link>
-                <RetakeButton examId={exam.id} />
-              </div>
-            ) : (
-              <Link className="btn-primary" href={`/exam/${exam.id}`}>{attempt ? "Resume" : "Open"}</Link>
-            )}
+            <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+              {finished ? (
+                <>
+                  <Link className="btn-ghost grow" href={`/results/${attempt!.id}`}>Result</Link>
+                  <Link className="btn-ghost grow" href={`/compare/${exam.id}`}>Compare</Link>
+                  <RetakeButton examId={exam.id} />
+                </>
+              ) : (
+                <Link className="btn-primary grow" href={`/exam/${exam.id}`}>{attempt ? "Resume" : "Open"}</Link>
+              )}
+              {canEdit && <EditTimeButton examId={exam.id} minutes={exam.duration_minutes} />}
+            </div>
           </li>
         );
       })}
@@ -73,8 +77,8 @@ export default async function Tests({ searchParams }: { searchParams: Promise<{ 
       <TestTabs
         availableCount={data.available.length}
         completedCount={data.completed.length}
-        available={<TestList rows={data.available} done={false} />}
-        completed={<TestList rows={data.completed} done />}
+        available={<TestList rows={data.available} done={false} canEdit={student.name === "Om"} />}
+        completed={<TestList rows={data.completed} done canEdit={student.name === "Om"} />}
       />
     </>
   );
