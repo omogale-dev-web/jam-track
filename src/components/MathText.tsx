@@ -4,7 +4,7 @@ import { parseMath, renderTex } from "@/lib/math";
 export function MathText({ children, className = "" }: { children: string; className?: string }) {
   const segments = parseMath(children);
   return (
-    <span className={`math block whitespace-pre-line ${className}`}>
+    <span className={`math block min-w-0 whitespace-pre-line [overflow-wrap:anywhere] ${className}`}>
       {segments.map((seg, i) => {
         if (seg.type === "text") {
           let value = seg.value;

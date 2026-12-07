@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeleteTestButton } from "@/components/DeleteTestButton";
 import { EditTimeButton } from "@/components/EditTimeButton";
 import { RetakeButton } from "@/components/RetakeButton";
 import { Empty, formatDate, formatMarks } from "@/components/ui";
@@ -50,6 +51,7 @@ function TestList({ rows, done, canEdit }: { rows: Rows; done: boolean; canEdit:
                 <Link className="btn-primary grow" href={`/exam/${exam.id}`}>{attempt ? "Resume" : "Open"}</Link>
               )}
               {canEdit && <EditTimeButton examId={exam.id} minutes={exam.duration_minutes} />}
+              {canEdit && <DeleteTestButton examId={exam.id} />}
             </div>
           </li>
         );

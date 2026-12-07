@@ -48,6 +48,7 @@ Rules:
 - Every question must be original, unambiguous, self-contained (no figures) and verifiably correct. Solve it fully before stating the answer.
 - Write ALL mathematics in LaTeX between $...$ (inline) or $$...$$ (display), including single variables, sets and numbers with powers. Never put LaTeX, ^, _ or braces outside $ delimiters. No Markdown.
 - Escape every backslash for JSON (write \\\\frac, not \\frac).
+- Put ordinary words outside the $ delimiters. Inside $...$ use \\text{...} only for one or two short words. Keep every option short.
 - Do not prefix options with letters. Keep each explanation short (at most 120 words).`;
 
 const VERIFY_SYSTEM = `You independently solve mathematics examination questions to check them. Reply with one JSON object only:

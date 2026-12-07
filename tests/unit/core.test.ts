@@ -6,7 +6,7 @@ import { generateAccessCode, hashCode, verifyCode } from "../../src/lib/code-has
 import { rank } from "../../src/lib/compare";
 import { parseConfig, planSlots } from "../../src/lib/generator";
 import { cleanAnswer, grade, type GradableQuestion } from "../../src/lib/grading";
-import { mathProblem } from "../../src/lib/math";
+import { mathProblem, parseMath, renderTex } from "../../src/lib/math";
 import { agreesWithKey, isNearDuplicate, markingFor, validateQuestion } from "../../src/lib/questions";
 import { SCOPE, TOPICS } from "../../src/lib/types";
 import { createToken, readToken } from "../../src/lib/token";
@@ -125,4 +125,17 @@ test("topic analysis and ranking", () => {
   const base = { accuracy: 0, correct: 0, incorrect: 0, seconds: 1 };
   assert.deepEqual(rank([{ ...base, name: "Om", score: 2 }, { ...base, name: "Palak", score: 5 }]).map((r) => [r.name, r.position, r.relative]),
     [["Palak", 1, "Highest score"], ["Om", 2, "3 marks behind the top"]]);
+});
+
+test("doubled backslashes from the AI are repaired, real row breaks are not", () => {
+  const broken = "$\\\\exists v \\\\in V;\\\\; \\\\text{such that } \\\\{u_1, v\\\\}$";
+  const segs = parseMath(broken);
+  const math = segs.filter((x) => x.type === "inline").map((x) => x.value).join(" ");
+  assert.ok(!math.includes("\\\\") && math.includes("\\exists v \\in V") && math.includes("\\{u_1, v\\}"));
+  assert.ok(segs.some((x) => x.type === "text" && x.value.includes("such that")), "words become wrappable text");
+  assert.equal(mathProblem(broken), null);
+  assert.ok(segs.every((x) => x.type !== "inline" || !renderTex(x.value, false).includes("operatorname")));
+  const matrix = "$\\begin{pmatrix}a&b\\\\c&d\\\\\\end{pmatrix}$";
+  assert.equal(parseMath("$x_{\\text{max}} + \\text{ if } y$").length, 3, "only top-level words are taken out");
+  assert.equal(parseMath(matrix)[0].value, "\\begin{pmatrix}a&b\\\\c&d\\\\\\end{pmatrix}");
 });

@@ -19,3 +19,14 @@ export function PATCH(req: Request, ctx: { params: Promise<{ examId: string }> }
     return NextResponse.json({ minutes });
   });
 }
+
+/** Only Om can delete a test. Its questions, attempts and answers are removed with it. */
+export function DELETE(req: Request, ctx: { params: Promise<{ examId: string }> }) {
+  return withStudent(req, async (student) => {
+    if (student.name !== "Om") return fail("Only Om can delete a test.", 403);
+    const { examId } = await ctx.params;
+    if (!isUuid(examId)) return fail("Examination not found.", 404);
+    unwrap(await db().from("exams").delete().eq("id", examId));
+    return NextResponse.json({ ok: true });
+  });
+}
