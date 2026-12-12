@@ -4,6 +4,8 @@ import { OPTION_KEYS, type CorrectAnswer, type Difficulty, type OptionKey, type 
 export interface Slot {
   type: QuestionType;
   topic: string;
+  /** 1 or 2, as in the official paper. MSQ is always 2. */
+  marks: number;
 }
 
 export interface DraftQuestion {
@@ -18,11 +20,11 @@ export interface DraftQuestion {
   negative_marks: number;
 }
 
-/** IIT JAM marking: only MCQs carry negative marks (one third). */
-export function markingFor(type: QuestionType, difficulty: Difficulty) {
-  const marks = type === "MSQ" ? 2 : difficulty === "Easy" ? 1 : 2;
-  const negative_marks = type === "MCQ" ? Math.round((marks / 3) * 1e6) / 1e6 : 0;
-  return { marks, negative_marks };
+/** IIT JAM marking: only MCQs carry negative marks (1/3 of a 1-mark and 2/3 of a 2-mark question). */
+export function markingFor(type: QuestionType, marks: number) {
+  const m = type === "MSQ" ? 2 : marks;
+  const negative_marks = type === "MCQ" ? Math.round((m / 3) * 1e6) / 1e6 : 0;
+  return { marks: m, negative_marks };
 }
 
 const text = (v: unknown, min: number, max: number): string | null => {
@@ -71,7 +73,7 @@ export function validateQuestion(raw: unknown, slot: Slot, difficulty: Difficult
     if (problem) return problem;
   }
 
-  return { type: slot.type, topic: slot.topic, difficulty, statement, options, correct, explanation, ...markingFor(slot.type, difficulty) };
+  return { type: slot.type, topic: slot.topic, difficulty, statement, options, correct, explanation, ...markingFor(slot.type, slot.marks) };
 }
 
 function shingles(s: string): Set<string> {

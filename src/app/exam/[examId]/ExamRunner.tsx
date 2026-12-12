@@ -1,12 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Clock, Flag, LayoutGrid, X } from "lucide-react";
 import { MathText } from "@/components/MathText";
 import { formatMarks } from "@/components/ui";
 import { isAnswered, NAT_PATTERN } from "@/lib/grading";
-import { OPTION_KEYS, type Answer, type OptionKey, type PublicQuestion, type ResponseRow } from "@/lib/types";
+import { OPTION_KEYS, SECTION_OF, SECTION_TITLE, type Answer, type OptionKey, type PublicQuestion, type ResponseRow } from "@/lib/types";
 
 interface Entry { answer: Answer | null; marked: boolean }
 type Entries = Record<string, Entry>;
@@ -231,14 +231,18 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
         {questions.map((x, i) => {
           const e = entries[x.id];
           const done = isAnswered(e?.answer);
+          const startsSection = i === 0 || SECTION_OF[questions[i - 1].type] !== SECTION_OF[x.type];
           const style = e?.marked ? "bg-review text-ink border-review" : done ? "bg-good text-ink border-good" : visited.has(x.id) ? "border-bad/70" : "border-line";
           return (
-            <button key={x.id} onClick={() => go(i)}
+            <Fragment key={x.id}>
+            {startsSection && <p className="col-span-5 text-xs font-semibold text-muted">{SECTION_TITLE[SECTION_OF[x.type]]}</p>}
+            <button onClick={() => go(i)}
               aria-label={`Question ${i + 1}, ${done ? "answered" : "unanswered"}${e?.marked ? ", marked for review" : ""}`}
               className={`relative min-h-11 rounded-lg border text-sm font-semibold ${style} ${i === index ? "ring-2 ring-accent ring-offset-2 ring-offset-panel" : ""}`}>
               {i + 1}
               {e?.marked && done && <span className="absolute top-1 right-1 size-2 rounded-full bg-good ring-1 ring-ink" />}
             </button>
+            </Fragment>
           );
         })}
       </div>
@@ -270,7 +274,7 @@ export function ExamRunner({ title, attemptId, questions, saved, remainingMs }: 
           <div key={q.id} className="card fade space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 text-sm">
               <h1 className="font-bold">Question {index + 1} of {questions.length}</h1>
-              <span className="text-muted">{q.type} · +{formatMarks(q.marks)}{Number(q.negative_marks) > 0 ? ` / −${formatMarks(q.negative_marks)}` : " / no negative"}</span>
+              <span className="text-muted">{SECTION_TITLE[SECTION_OF[q.type]]} · +{formatMarks(q.marks)}{Number(q.negative_marks) > 0 ? ` / −${formatMarks(q.negative_marks)}` : " / no negative"}</span>
             </div>
             <MathText className="text-[1.02rem] leading-relaxed">{q.statement}</MathText>
 

@@ -4,7 +4,7 @@ import { parseModelJson } from "../../src/lib/ai-json";
 import { analyseTopics } from "../../src/lib/analytics";
 import { generateAccessCode, hashCode, verifyCode } from "../../src/lib/code-hash";
 import { rank } from "../../src/lib/compare";
-import { parseConfig, planSlots } from "../../src/lib/generator";
+import { parseConfig, planSlots, splitByType } from "../../src/lib/generator";
 import { cleanAnswer, grade, type GradableQuestion } from "../../src/lib/grading";
 import { mathProblem, parseMath, renderTex } from "../../src/lib/math";
 import { agreesWithKey, isNearDuplicate, markingFor, validateQuestion } from "../../src/lib/questions";
@@ -51,21 +51,21 @@ test("raw markup is never accepted", () => {
 const mcq = { type: "MCQ", statement: "What is the value of $1+1$ here?", options: ["$1$", "$2$", "$3$", "$4$"], answer: ["B"], explanation: "Adding one and one gives two." };
 
 test("generated questions are validated", () => {
-  const slot = { type: "MCQ" as const, topic: "Matrices" };
+  const slot = { type: "MCQ" as const, topic: "Matrices", marks: 2 };
   assert.equal(typeof validateQuestion(mcq, slot, "Medium"), "object");
   for (const broken of [
     { ...mcq, answer: ["A", "B"] }, { ...mcq, answer: ["E"] }, { ...mcq, options: ["1", "2"] },
     { ...mcq, options: ["$1$", "$1$", "$3$", "$4$"] }, { ...mcq, explanation: "" }, { ...mcq, type: "NAT" }, undefined,
   ]) assert.equal(typeof validateQuestion(broken, slot, "Medium"), "string");
-  const nat = validateQuestion({ ...mcq, type: "NAT", answer: 0.333333 }, { type: "NAT", topic: "Matrices" }, "Easy");
+  const nat = validateQuestion({ ...mcq, type: "NAT", answer: 0.333333 }, { type: "NAT", topic: "Matrices", marks: 1 }, "Easy");
   assert.ok(typeof nat === "object" && "min" in nat.correct && Math.abs(nat.correct.min - 0.32) < 1e-9);
-  assert.equal(typeof validateQuestion({ ...mcq, type: "NAT", answer: "abc" }, { type: "NAT", topic: "Matrices" }, "Easy"), "string");
+  assert.equal(typeof validateQuestion({ ...mcq, type: "NAT", answer: "abc" }, { type: "NAT", topic: "Matrices", marks: 1 }, "Easy"), "string");
 });
 
 test("duplicates and answer checks", () => {
   assert.ok(isNearDuplicate(mcq.statement, ["What is the value of $1+1$ here?"]));
   assert.ok(!isNearDuplicate(mcq.statement, ["Find the rank of the matrix $A$ given below."]));
-  const q = validateQuestion(mcq, { type: "MCQ", topic: "Matrices" }, "Medium");
+  const q = validateQuestion(mcq, { type: "MCQ", topic: "Matrices", marks: 2 }, "Medium");
   assert.ok(typeof q === "object" && agreesWithKey(q, ["B"]) && !agreesWithKey(q, ["C"]) && !agreesWithKey(q, null));
 });
 
@@ -78,6 +78,22 @@ test("exam settings are validated and followed", () => {
   for (const bad of [{ count: 21 }, { count: 1 }, { minutes: 4 }, { types: [] }, { topic: "History" }, { difficulty: "x" }]) {
     assert.equal(typeof parseConfig({ ...base, ...bad }), "string");
   }
+});
+
+test("exam structure follows the real IIT JAM paper", () => {
+  assert.deepEqual(splitByType(["MCQ", "MSQ", "NAT"], 60), { MCQ: 30, MSQ: 10, NAT: 20 });
+  assert.deepEqual(splitByType(["MCQ", "MSQ", "NAT"], 6), { MCQ: 3, MSQ: 1, NAT: 2 });
+  assert.deepEqual(splitByType(["MSQ"], 5), { MCQ: 0, MSQ: 5, NAT: 0 });
+  const full = planSlots({ topic: "Full Syllabus (Mixed)", subtopic: null, difficulty: "Medium", types: ["MCQ", "MSQ", "NAT"], count: 20, minutes: 60 });
+  assert.equal(full.length, 20);
+  assert.deepEqual(full.map((s) => s.type).join(""), "MCQ".repeat(10) + "MSQ".repeat(3) + "NAT".repeat(7));
+  assert.ok(full.filter((s) => s.type === "MSQ").every((s) => s.marks === 2));
+  // 1-mark questions come first inside a section, as in the paper.
+  const mcq = full.filter((s) => s.type === "MCQ").map((s) => s.marks);
+  assert.deepEqual(mcq, [...mcq].sort((a, b) => a - b));
+  assert.ok(mcq.includes(1) && mcq.includes(2));
+  assert.deepEqual(markingFor("MCQ", 1), { marks: 1, negative_marks: 0.333333 });
+  assert.deepEqual(markingFor("NAT", 2), { marks: 2, negative_marks: 0 });
 });
 
 test("syllabus sections and renamed topics", () => {
@@ -93,7 +109,7 @@ test("every syllabus heading has a scope for the AI", () => {
 });
 
 test("marking scheme and grading", () => {
-  const make = (id: string, type: "MCQ" | "MSQ" | "NAT", correct: GradableQuestion["correct"]) => ({ id, type, correct, ...markingFor(type, "Medium") });
+  const make = (id: string, type: "MCQ" | "MSQ" | "NAT", correct: GradableQuestion["correct"]) => ({ id, type, correct, ...markingFor(type, 2) });
   const questions = [
     make("1", "MCQ", { keys: ["A"] }), make("2", "MCQ", { keys: ["B"] }), make("3", "MSQ", { keys: ["A", "C"] }),
     make("4", "MSQ", { keys: ["A", "C"] }), make("5", "NAT", { value: 2.5, min: 2.49, max: 2.51 }), make("6", "NAT", { value: 0, min: 0, max: 0 }),

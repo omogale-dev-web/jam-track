@@ -123,6 +123,7 @@ export function GenerateForm() {
             })}
           </div>
         </div>
+        <p className="-mt-2 text-xs text-muted">Like the real paper: Section A MCQ, B MSQ, C NAT, split about 3 : 1 : 2, with 1-mark questions first. MCQ −⅓ / −⅔, no negative marking in MSQ and NAT.</p>
         <div className="grid grid-cols-2 gap-3">
           <label className="block text-sm font-medium">Questions
             <input name="count" type="number" inputMode="numeric" required min={LIMITS.minQuestions} max={LIMITS.maxQuestions} defaultValue={6} className="field mt-1" />

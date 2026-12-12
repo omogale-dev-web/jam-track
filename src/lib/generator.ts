@@ -1,6 +1,6 @@
 import { DEFAULT_MODEL, GenerationError, groqJson } from "./groq";
 import { agreesWithKey, isNearDuplicate, validateQuestion, type DraftQuestion, type Slot } from "./questions";
-import { LIMITS, QUESTION_TYPES, DIFFICULTIES, topicsFor, SCOPE, type Difficulty, type QuestionType } from "./types";
+import { LIMITS, QUESTION_TYPES, DIFFICULTIES, PAPER_SPLIT, topicsFor, SCOPE, type Difficulty, type QuestionType } from "./types";
 
 export interface ExamConfig {
   topic: string;
@@ -31,13 +31,39 @@ export function parseConfig(input: unknown): ExamConfig | string {
   return { topic, subtopic: subtopic || null, difficulty, types, count, minutes };
 }
 
-/** Decides each question's type and topic in code, so the AI cannot drift from the request. */
+/** How many questions of each chosen type, in the same proportion as the real paper (30 MCQ : 10 MSQ : 20 NAT). */
+export function splitByType(types: QuestionType[], count: number): Record<QuestionType, number> {
+  const out = { MCQ: 0, MSQ: 0, NAT: 0 } as Record<QuestionType, number>;
+  const total = types.reduce((sum, t) => sum + PAPER_SPLIT[t], 0);
+  const share = types.map((t) => ({ t, exact: (count * PAPER_SPLIT[t]) / total }));
+  for (const s of share) out[s.t] = Math.floor(s.exact);
+  let left = count - types.reduce((sum, t) => sum + out[t], 0);
+  for (const s of [...share].sort((a, b) => (b.exact % 1) - (a.exact % 1))) {
+    if (left-- <= 0) break;
+    out[s.t]++;
+  }
+  // Every chosen type appears at least once: take the question from the biggest group.
+  for (const t of types) {
+    if (out[t] > 0) continue;
+    const biggest = types.reduce((a, b) => (out[b] > out[a] ? b : a));
+    out[biggest]--;
+    out[t] = 1;
+  }
+  return out;
+}
+
+/** Decides each question's type, marks and topic in code, in paper order:
+ *  Section A (1-mark then 2-mark MCQ), Section B (2-mark MSQ), Section C (1-mark then 2-mark NAT). */
 export function planSlots(c: ExamConfig, random = Math.random): Slot[] {
-  const types = Array.from({ length: c.count }, (_, i) => c.types[i % c.types.length]).sort(
-    (a, b) => QUESTION_TYPES.indexOf(a) - QUESTION_TYPES.indexOf(b),
-  );
+  const n = splitByType(c.types, c.count);
   const pool = [...topicsFor(c.topic)].sort(() => random() - 0.5);
-  return types.map((type, i) => ({ type, topic: pool[i % pool.length] }));
+  const plan: { type: QuestionType; marks: number }[] = [];
+  for (const type of QUESTION_TYPES) {
+    // Real paper: 10 of 30 MCQ and 10 of 20 NAT carry one mark, the rest two.
+    const ones = type === "MCQ" ? Math.round(n[type] / 3) : type === "NAT" ? Math.round(n[type] / 2) : 0;
+    for (let i = 0; i < n[type]; i++) plan.push({ type, marks: i < ones ? 1 : 2 });
+  }
+  return plan.map((p, i) => ({ ...p, topic: pool[i % pool.length] }));
 }
 
 const GENERATE_SYSTEM = `You set questions for the IIT JAM Mathematics (MA) examination. Reply with one JSON object only:
@@ -57,9 +83,9 @@ For MCQ and MSQ, "answer" lists every correct letter among A-D. For NAT, "answer
 If a question is wrong, ambiguous or has no correct answer, give "answer": null. Solve carefully.`;
 
 const LEVEL: Record<Difficulty, string> = {
-  Easy: "Easy: direct application of a standard result, one or two steps (JAM 1-mark level).",
-  Medium: "Medium: typical IIT JAM 2-mark question needing two or three connected ideas.",
-  Hard: "Hard: demanding IIT JAM question with subtle conditions, counterexamples or multi-step reasoning.",
+  Easy: "Easy: direct use of standard results; even 2-mark questions stay straightforward.",
+  Medium: "Medium: typical IIT JAM level, as in a real paper.",
+  Hard: "Hard: demanding IIT JAM level with subtle conditions, counterexamples or multi-step reasoning, even for 1-mark questions.",
 };
 
 const BATCH = 4;
@@ -83,7 +109,7 @@ export async function generateQuestions(config: ExamConfig, previous: string[]):
       `Difficulty. ${LEVEL[config.difficulty]}`,
       config.subtopic ? `Focus on the subtopic: ${config.subtopic}.` : "",
       `Write exactly ${open.length} question(s):`,
-      ...open.map((slot, n) => `slot ${n + 1}: type ${slots[slot].type}, topic ${slots[slot].topic}`),
+      ...open.map((slot, n) => `slot ${n + 1}: type ${slots[slot].type}, ${slots[slot].marks} mark${slots[slot].marks === 1 ? "" : "s"} (${slots[slot].marks === 1 ? "short, one or two steps" : "longer, needs several connected steps"}), topic ${slots[slot].topic}`),
       "Stay strictly inside this official syllabus:",
       ...[...new Set(open.map((slot) => slots[slot].topic))].map((t) => `${t}: ${SCOPE[t]}.`),
       seen.length ? `Do not repeat these earlier questions:\n${seen.slice(-6).map((s) => `- ${s.slice(0, 100)}`).join("\n")}` : "",

@@ -4,6 +4,16 @@ export type StudentName = (typeof STUDENT_NAMES)[number];
 export const QUESTION_TYPES = ["MCQ", "MSQ", "NAT"] as const;
 export type QuestionType = (typeof QUESTION_TYPES)[number];
 
+/** Official IIT JAM paper: Section A = MCQ, Section B = MSQ, Section C = NAT. */
+export const SECTION_OF: Record<QuestionType, "A" | "B" | "C"> = { MCQ: "A", MSQ: "B", NAT: "C" };
+export const SECTION_TITLE: Record<"A" | "B" | "C", string> = {
+  A: "Section A · MCQ",
+  B: "Section B · MSQ",
+  C: "Section C · NAT",
+};
+/** Questions in the official 60-question paper: 30 MCQ, 10 MSQ, 20 NAT. Used to split a shorter test the same way. */
+export const PAPER_SPLIT: Record<QuestionType, number> = { MCQ: 30, MSQ: 10, NAT: 20 };
+
 export const DIFFICULTIES = ["Easy", "Medium", "Hard"] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
